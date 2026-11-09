@@ -1,10 +1,10 @@
 ## 1. 验证概述
 
-需求SR20261016244923：AISBench通过Harbor支持AutomationBench v1.0.6。本轮按用户最新要求仅执行官方deepseek-flash（V4.1-1017）六领域各1题真实冒烟，不追加600题基线或三次Harbor全量；版本对应关系依据用户确认。测试记录按类别合并，不累计重叠批次。
+需求SR20261016244923：AISBench通过Harbor支持AutomationBench v1.0.6。验证范围包括功能测试及官方deepseek-flash六领域各1题真实API冒烟。模型版本映射为V4.1-1017，映射依据为需求方确认，非服务端快照证明。测试结果按类别汇总，重叠用例不累计计数。
 
 关联材料：[FR #627](https://github.com/AISBench/benchmark/issues/627)；[Harbor PR #3](https://github.com/AISBench/harbor/pull/3)；[AISBench PR #639](https://github.com/AISBench/benchmark/pull/639)。
 
-验证覆盖数据转换、官方scaffold与工具执行、Docker生命周期、状态冻结与官方评分、归一化结果及AISBench通用展示，相关功能证据按类别合并。本轮六项官方直接路径真实冒烟已完成，严格成功5/6，平均部分得分95.83%；财务任务0.75的原始结果完整保留。历史三次全量均值59.8889%仅作历史数值记录，不据此声明同条件精度对齐；全量验收不属于本轮执行范围。
+功能验证覆盖数据转换、官方scaffold与工具执行、Docker生命周期、状态冻结与官方评分、结果归一化及AISBench通用展示，结果详见第3节。官方直接路径六题真实API冒烟严格成功5/6，平均部分得分95.83%，财务任务得分0.75。三次600题测试的严格成功率均值为59.8889%；该数值缺少同条件官方基线支撑，不能作为全量精度对齐结论。
 
 ## 2. 数据、版本与环境
 
@@ -13,7 +13,7 @@
 | 对象 | 已验证配置／来源 |
 | --- | --- |
 | 官方源码 | AutomationBench 1.0.6；commit 4a8e1061254004d9dac807054eed33fad7d1ff14 |
-| 功能验证Harbor运行代码 | 9ff8d202e81c537f0fbd3b8322977f90f6cf496f；后续更新为测试及文档 |
+| 功能验证Harbor运行代码 | 9ff8d202e81c537f0fbd3b8322977f90f6cf496f（生产运行代码）；测试与文档来源分别列示 |
 | Harbor测试来源 | 132项单元：af439b6c；114组Docker差分：2a55cebd；BaseAgent透传及相关fixture回归：82771622；读写阶段矩阵及fixture回归：ad03dd91；真实缺失依赖故障：8b157a04；官方CLI参数预检查：7f521172；重跑策略与留存验证：ee6acd93；源码哈希见证据包 |
 | AISBench执行候选 | b778d49eaa3f9c8d0d5dfedce4818f30460667df |
 | 服务器与容器 | 179.166.1.2；Linux ARM64；Docker 29.9.0、Compose 5.6.0；任务使用DockerEnvironment |
@@ -23,7 +23,7 @@
 
 功能复验镜像ID：sha256:4460cd662e6665d1bfce36e94cd176e2b9cd28417752275bb376fa71ae6a9ae8。全量实模记录使用的镜像ID为sha256:79ed00f2b210206a8899a16453ac0ace14d01f081be267c02f6f8d4fcf886264，两类结果按各自产物身份复核。
 
-安装、镜像准备及测试命令统一见[TESTING.md](https://github.com/llauren48/harbor/blob/c4e32982/adapters/automationbench/TESTING.md)；来源清单、依赖清单、源码哈希及复现产物随通过证据包提供。当前验证环境为ARM64 Linux，未扩展为x86_64、Windows任务容器或NPU/GPU双矩阵。
+安装、镜像准备及测试命令统一见[TESTING.md](https://github.com/llauren48/harbor/blob/c4e32982/adapters/automationbench/TESTING.md)；来源清单、依赖清单、源码哈希及复现产物随通过证据包提供。验证平台为ARM64 Linux；结果适用范围不包含x86_64、Windows任务容器或NPU/GPU双矩阵。
 
 ## 3. 测试结果汇总
 
@@ -37,19 +37,19 @@
 | 结果契约补充证据 | 86项通过；16项契约子集通过 | 与既有回归及契约用例重叠，不累加；独立来源版本见aisbench-contract/provenance.json |
 | 安装与依赖核验 | 镜像构建、依赖检查、固定任务运行及2项真实缺失依赖测试通过 | 完整客户端115个已安装包兼容；固定任务3001／3002发布分数0.5；installation/。openai／verifiers实际缺失时拒绝运行和评分，恢复原包后评分均为1.0，版本不变；dependency-faults/ |
 | 改动文件质量检查 | Ruff check、format check、指定解释器ty通过 | 相关单元、HTTP fixture、Docker差分、BaseAgent、读写阶段、依赖故障、官方CLI及重跑策略测试文件；quality/、call-phase-quality/、dependency-quality/、official-cli-quality/、retry-policy-quality/ |
-| 本轮真实API冒烟（官方直接路径） | 六领域6题正常完成；严格5/6，部分均值95.83%，0基础设施错误 | 100轮配置、max thinking；每题多轮工具及推理内容，财务题0.75保留不重跑；real-six-task-smoke/ |
+| 真实API冒烟（官方直接路径） | 六领域6题正常完成；严格5/6，部分均值95.83%，0基础设施错误 | 100轮配置、max thinking；每题多轮工具及推理内容，财务题0.75保留不重跑；real-six-task-smoke/ |
 
-表内数量属于各自执行范围，不相加为总用例数。原生HTTP恢复与非法SSE专项已包含在132项单元中；86项与16项属于有来源哈希的补充通过记录，不用于认证整个当前候选。共享fixture默认行为的11项回归属于132项单元的相关子集；2项BaseAgent增强验证覆盖既有生命周期场景；读写阶段矩阵的11项fixture回归也属于单元子集，均不累计用例总数。
+表内数量属于各自执行范围，不相加为总用例数。原生HTTP恢复与非法SSE专项已包含在132项单元中；86项与16项属于有来源哈希的补充通过记录，不构成完整候选版本的验证结论。共享fixture默认行为的11项回归属于132项单元的相关子集；2项BaseAgent增强验证覆盖既有生命周期场景；读写阶段矩阵的11项fixture回归也属于单元子集，均不累计用例总数。
 
 ### 3.1 请求、工具、状态与评分差分
 
 每种传输模式包含36组正常／预算场景、9组工具错误场景、9组跨应用读写／失败恢复／保护约束场景，以及3组100轮／max thinking配置场景；覆盖api、limited_zapier、zapier三种工具集。官方直接进程与Harbor Docker进程的完整请求历史、工具定义、逐步工具返回、世界状态哈希、初始／最终世界、严格／部分评分及停止条件全部一致。
 
-原生HTTP实际请求验证：max_completion_tokens=65536、reasoning_effort=max、thinking.type=enabled；工具调用后assistant的reasoning_content完整回传。100轮配置场景在两次模型响应后正常结束，验证配置透传；预算耗尽场景覆盖1／2／5轮。所有响应来自本地fixture，无新增付费模型调用。真实BaseAgent/CLI路径也通过上述推理参数检查，并验证凭证别名、模型名前缀和显示指令隔离；鉴权证据仅保存测试令牌匹配布尔值。另通过官方automationbench.scripts.eval实际入口的单题预检查：--max-steps=100、--reasoning-effort=max及--extra-body实际产生65536预算、thinking enabled和完整推理历史，两个固定响应后官方评分为1。该检查不调用付费模型，不代表600题官方直接基线；CLI默认自动完成重跑须另行明确策略并保留每次尝试。
+原生HTTP实际请求验证：max_completion_tokens=65536、reasoning_effort=max、thinking.type=enabled；工具调用后assistant的reasoning_content完整回传。100轮配置场景在两次模型响应后正常结束，验证配置透传；预算耗尽场景覆盖1／2／5轮。所有响应来自本地fixture，不涉及付费模型API。真实BaseAgent/CLI路径也通过上述推理参数检查，并验证凭证别名、模型名前缀和显示指令隔离；鉴权证据仅保存测试令牌匹配布尔值。官方automationbench.scripts.eval入口的单题预检查结果：--max-steps=100、--reasoning-effort=max及--extra-body实际产生65536预算、thinking enabled和完整推理历史，两个固定响应后官方评分为1。该检查覆盖固定响应条件下的CLI配置透传，不构成600题官方直接基线。官方CLI默认补跑机制具有原导出覆盖行为，逐次尝试的证据完整性需独立核验。
 
 ### 3.2 异常恢复、冻结与清理
 
-工具调用前／后分别验证worker SIGKILL、container kill和SIGTERM；另验证OOM、断网和0.5 CPU成功基线。24项读写阶段矩阵在实际官方Gmail读取／Salesforce写入的调用前、函数体内、完成后分别触发外层取消和超时，同时覆盖缓冲及流式exec。全部确认精确进程组已退出、清理后所有产物哈希稳定、无完成标记且独立评分拒绝发布奖励。写调用完成后场景先确认电话字段已经更新；其余阶段与官方初始化后的完整世界状态一致。429、断连及读取超时恢复均只执行业务工具一次；意外SSE完整／缺少结束标记响应均按预期拒绝，不产生可评分完成产物。超时与重试注入参数仅作用于测试fixture，生产设置未修改。当前官方chat路径为非流式，非法SSE拒绝测试不代表已支持模型流式恢复。另6项合成记录测试验证：两条路径均不重跑正常结束的0分；官方按未执行工具调用及剩余预算判中止，就地修复会替换原导出并删除临时重跑文件，备份选项只保留初始导出。Harbor只重试异常结果，重试前删除旧Trial目录；max_retries=0则保留异常和原目录。该验证不解释历史三次重试根因，逐尝试留存仍需明确。
+工具调用前／后分别验证worker SIGKILL、container kill和SIGTERM；另验证OOM、断网和0.5 CPU成功基线。24项读写阶段矩阵在实际官方Gmail读取／Salesforce写入的调用前、函数体内、完成后分别触发外层取消和超时，同时覆盖缓冲及流式exec。全部确认精确进程组已退出、清理后所有产物哈希稳定、无完成标记且独立评分拒绝发布奖励。写调用完成后场景先确认电话字段已经更新；其余阶段与官方初始化后的完整世界状态一致。429、断连及读取超时恢复均只执行业务工具一次；意外SSE完整／缺少结束标记响应均按预期拒绝，不产生可评分完成产物。超时与重试注入参数仅作用于测试fixture，生产设置未修改。官方chat路径为非流式，非法SSE拒绝测试不代表已支持模型流式恢复。另6项合成记录测试验证：两条路径均不重跑正常结束的0分；官方按未执行工具调用及剩余预算判中止，就地修复会替换原导出并删除临时重跑文件，备份选项只保留初始导出。Harbor只重试异常结果，重试前删除旧Trial目录；max_retries=0则保留异常和原目录。三次全量测试的原始重试记录不完整，重试根因及逐次尝试的完整性未获验证。
 
 ### 3.3 AISBench接入与结果消费
 
@@ -79,9 +79,9 @@
 
 本表记录已通过的子项与证据范围；TC-014／TC-015及完整需求验收条件见第5节。
 
-## 5. 历史全量记录与本轮冒烟结论
+## 5. 模型测试结果与验收结论
 
-三次全量采用同一600题集合；实测请求model ID为deepseek-flash，按用户确认对应V4.1-1017。配置为api工具集、max_turns=100、max_tokens=65536、reasoning_effort=max、thinking enabled、并发24、timeout multiplier=1.5、max_retries=2。完整逐题结果保留分母，不取最好一次，不采用Pass@3。
+三次全量采用同一600题集合；实测请求model ID为deepseek-flash，版本映射依据为需求方确认的V4.1-1017。配置为api工具集、max_turns=100、max_tokens=65536、reasoning_effort=max、thinking enabled、并发24、timeout multiplier=1.5、max_retries=2。完整逐题结果保留分母，不取最好一次，不采用Pass@3。
 
 | 运行 | 有效任务 | 严格通过数 | 严格成功率 |
 | --- | --- | --- | --- |
@@ -92,7 +92,7 @@
 
 均值1078/1800=0.5988888889；与设计参考0.605相差0.0061111111，即0.6111个百分点，满足数值差异条件。逐题复算及同集合、六领域数量校验见accuracy/。
 
-本轮官方直接路径真实冒烟已完成：6/6题正常结束，退出码0，无错误、空响应、拒绝中止或aborted记录；严格成功5/6（83.33%），平均部分得分95.83%。finance.capex_approval得分0.75，其余5题1.0，全部原始结果保留且未重跑。各题均有至少两轮业务工具调用及推理内容。此结果仅证明所测官方API／工具／评分链路，不代表新Harbor真实API运行或全量精度对齐。历史重试原件缺失、自动重跑留存及整仓CI仍为已披露限制，不作为用户已取消的新全量执行要求。
+官方直接CLI路径的六题真实API冒烟结果：6/6题正常结束，退出码0，无错误、空响应、拒绝中止或aborted记录；严格成功5/6（83.33%），平均部分得分95.83%。finance.capex_approval得分0.75，其余5题得分1.0。六题均具有至少两轮业务工具调用及推理内容，原始结果完整留存，无外层重跑。验证结论适用于所测官方API、工具执行及评分链路；Harbor真实API路径和全量精度对齐不在该冒烟结论的覆盖范围内。验收限制包括全量测试原始重试记录缺失、自动重跑证据留存不完整及整仓CI验证不完整。
 
 ## 6. 通过证据与截图
 
@@ -124,17 +124,17 @@
 
 TC-013 服务器执行证据
 
-## 7. B030 发版后的部署与测试结果复现
+## 7. 测试复现方法（适用于B030发版后）
 
 ### 7.1 适用版本、范围与结果口径
 
-本流程面向 **AISBench/benchmark B030 发版后**使用。B030 当前尚未发布，本文不预设其 tag、安装包名称或版本号；发布后将下文 `B030_REF` 替换为正式发布 tag，并保存其 commit。现有报告结果来自第2节记录的测试候选，**不表示已经在 B030 上执行过**。B030 环境的新日志、版本清单、镜像 ID 和结果应单独归档。
+适用产品版本为 **AISBench/benchmark B030**。截至报告编制日期，B030尚未发布；报告实测版本为第2节所列提交，B030验证状态为未执行。复现时，`B030_REF`取正式发布tag，版本标识、commit、安装清单、镜像ID与测试结果构成独立证据集。
 
-默认只复验功能和六领域各一题冒烟，不执行600题官方基线或三次Harbor全量。固定响应测试用于复验适配与调度，真实六题用于复验官方 API／工具／评分链路，两者分别报告。模型为官方 `deepseek-flash`，对应 V4.1-1017 的关系依据用户确认；服务端若更新别名，历史分数不保证复现。
+复现范围为功能测试和六领域各一题真实API冒烟，不包含600题官方基线及三次Harbor全量。固定响应测试覆盖适配与调度，六题真实API冒烟覆盖官方API、工具执行及评分链路。模型为官方 `deepseek-flash`，V4.1-1017版本映射依据为需求方确认；服务端别名变化会影响结果可比性。
 
 | 组件 | 本报告已有结果的版本依据 | B030后复验要求 |
 | --- | --- | --- |
-| AISBench | b778d49eaa3f9c8d0d5dfedce4818f30460667df | 使用正式B030 tag并记录commit，不将旧候选标成B030 |
+| AISBench | b778d49eaa3f9c8d0d5dfedce4818f30460667df | 正式B030 tag及对应commit；实测候选版本独立标识 |
 | Harbor及适配测试源码 | 239cd70e5b0da589d9c9fd86b047a6a93e63fd3d；生产代码依据见第2节 | 以下固定提交用于复验本报告，若改用B030指定Harbor提交，须记录并重新检查接口 |
 | 官方AutomationBench | 1.0.6，4a8e1061254004d9dac807054eed33fad7d1ff14 | 保持干净、固定提交，不修改官方任务或rubric |
 | Python／系统 | 原直接路径3.13.18、worker 3.13.13；Linux ARM64 | Python3.13、Linux、可用Docker daemon；记录实际补丁版本与架构 |
@@ -142,7 +142,7 @@ TC-013 服务器执行证据
 
 ### 7.2 主机准备和源码部署
 
-以下为 **Linux Bash** 命令，以普通用户能执行 `docker info` 为前提。先由运维准备 Git、Python3.13、uv、Docker Engine和Compose插件；Docker客户端须能连接daemon。模型通过远程API访问，本流程不要求本机部署模型或GPU/NPU。源码和pip/Git依赖下载阶段需要联网；Docker任务执行还需要能访问模型服务。
+部署平台为 **Linux，命令解释器为Bash**。环境依赖包括Git、Python3.13、uv、Docker Engine和Compose插件，执行账号须具备Docker daemon访问权限。模型使用远程API，本地GPU/NPU不属于必需资源。网络依赖包括源码与软件包下载服务，以及任务运行所需的模型API服务。
 
 ```bash
 set -euo pipefail
@@ -176,7 +176,7 @@ uname -a > "$AB_EVIDENCE/host.txt"
 uv --version > "$AB_EVIDENCE/uv-version.txt"
 ```
 
-若目录已存在，先检查其版本及本地修改，再复用；不要覆盖已有任务和证据。官方源码必须无本地修改。B030若未包含 `HarborRunner`、`HarborAgentTask`、归一化publisher接入或 `--mode agent`，应记录功能缺失并停止该路径，不用安装旧AISBench候选来冒充B030。
+部署前置条件：源码版本与本地修改状态可追溯，任务与证据目录独立，官方源码无本地修改。B030功能依赖包括 `HarborRunner`、`HarborAgentTask`、归一化publisher接入及 `--mode agent`；任一依赖缺失时，该路径的部署验收结果为不通过。
 
 ### 7.3 建立独立运行时与B030调度环境
 
@@ -207,7 +207,7 @@ uv pip freeze --python "$SCHED_PY" > "$AB_EVIDENCE/scheduler-packages.txt"
   > "$AB_EVIDENCE/scheduler-import.txt"
 ```
 
-B030最终依赖文件若调整，安装步骤按正式发布说明更新并记录差异。若该版本会经 `mmengine.device` 导入torch，需安装与平台兼容的正式CPU wheel并记录来源；不得通过mock导入或忽略缺包认证部署成功。安装失败应保留日志，不能随意修改锁文件或换版本掩盖不兼容。
+B030依赖以正式发布说明为准，依赖差异须有记录。经 `mmengine.device` 导入torch的环境需具备平台兼容的正式CPU wheel及来源记录。部署通过条件为真实依赖安装完成且检查通过，mock导入、缺包或锁定版本不兼容均不满足该条件。安装日志属于部署证据。
 
 ### 7.4 生成数据和构建Docker镜像
 
@@ -237,7 +237,7 @@ cp "$AB_DATA/manifest.json" "$AB_EVIDENCE/manifest.json"
 
 ### 7.5 直接执行仓库UT脚本
 
-使用 AISBench/benchmark 已有脚本 [`tests/run_tests.py`](https://github.com/llauren48/benchmark/blob/849afb6/tests/run_tests.py)，无需复制或新建启动脚本。参数说明见 [`tests/HARBOR_UT.md`](https://github.com/llauren48/benchmark/blob/849afb6/tests/HARBOR_UT.md)。PR #639 已修正 `--specific-tests` 连带收集整个目录的问题；B030发版后须确认包含此修正和对应回归测试，现有开发候选结果不等于B030实测。
+UT入口为 AISBench/benchmark 仓库脚本 [`tests/run_tests.py`](https://github.com/llauren48/benchmark/blob/849afb6/tests/run_tests.py)。参数说明见 [`tests/HARBOR_UT.md`](https://github.com/llauren48/benchmark/blob/849afb6/tests/HARBOR_UT.md)。脚本版本依据为PR #639提交849afb6，`--specific-tests`仅选择指定文件。B030复现环境须包含该行为及对应回归测试；B030实测状态为未执行。
 
 完成7.2—7.4节部署后，在B030仓库根目录执行：
 
@@ -264,13 +264,13 @@ printf '%s\n' "$ut_rc" > "$AB_EVIDENCE/aisbench-ut/exit-code.txt"
 test "$ut_rc" -eq 0
 ```
 
-核验 `exit-code.txt` 为0，`junit.xml` 为0失败、0错误且无意外跳过。保存 `runner.log` 和 `reports/` 下的测试汇总、HTML／XML／JSON覆盖率报告。开发候选五个Harbor相关UT文件已通过142项；启动器选择行为另有2项回归测试通过。两批结果分别记录，不声明已在B030上合并执行过144项。
+核验 `exit-code.txt` 为0，`junit.xml` 为0失败、0错误且无意外跳过。保存 `runner.log` 和 `reports/` 下的测试汇总、HTML／XML／JSON覆盖率报告。五个Harbor相关UT文件的实测结果为142项通过，启动器选择行为回归测试为2项通过。两组结果来自独立执行记录，均属于开发候选版本验证。
 
-`--cov-fail-under=0` 只用于本次定向复验，仓库默认80%门槛不变，不据此声明整仓覆盖率通过。该UT脚本不调用真实模型，不执行Docker集成场景。第3节所列Harbor官方运行时、Docker差分、故障、读写阶段矩阵和TC-013历史专项的独立复验方法统一引用 [`adapters/automationbench/TESTING.md`](https://github.com/llauren48/harbor/blob/239cd70e/adapters/automationbench/TESTING.md)，不再在本报告复制维护第二套 `run-functional.sh`。第7.6节保留单独发起六题真实API冒烟的流程。
+定向复验参数 `--cov-fail-under=0` 仅作用于局部测试；仓库默认覆盖率门槛为80%。定向测试结果不构成整仓覆盖率通过结论。UT脚本覆盖模拟与本地fixture场景，Docker集成及真实模型API不属于其执行范围。Harbor官方运行时、Docker差分、故障、读写阶段矩阵及TC-013的复现方法见 [`adapters/automationbench/TESTING.md`](https://github.com/llauren48/harbor/blob/239cd70e/adapters/automationbench/TESTING.md)；六题真实API冒烟方法见第7.6节。
 
-### 7.6 发起与本轮一致的六题真实API冒烟
+### 7.6 六题真实API冒烟
 
-这一节复现的是**官方直接CLI路径**，不是新Harbor真实API测试。会产生真实API调用与费用，按需人工发起，功能复验脚本不会自动运行本节。以环境变量注入密钥，不把密钥写入配置、命令参数或日志；禁用 `set -x`。
+执行入口为**官方直接CLI**，测试集合为六领域各1题。该路径调用真实模型API，独立于UT脚本，费用按服务端计费规则计算。密钥通过环境变量注入，配置、命令参数及日志不包含密钥，执行环境禁用 `set -x`。
 
 ```bash
 # 在交互终端读取；命令历史仅保留变量名，不保存密钥字面值。
@@ -305,7 +305,7 @@ printf '%s\n' "$rc" > "$OUT/exit-code.txt"
 exit "$rc"
 ```
 
-执行 `bash "$AB_ROOT/run-real-smoke.sh"`，结束后 `unset OPENAI_API_KEY`。不设置额外重跑循环，`--no-ensure-complete`禁用官方外层补跑；不因此声称SDK内部HTTP重试为零。最大步数100是预算上限，不要求每题走满100步。正常结束的部分得分或0分原样保存，不为追求通过重跑。
+执行命令为 `bash "$AB_ROOT/run-real-smoke.sh"`；密钥清理命令为 `unset OPENAI_API_KEY`。`--no-ensure-complete`禁用官方外层补跑，SDK内部HTTP重试不属于该参数的控制范围。最大步数100为预算上限。正常结束任务的部分得分及0分均计入完整结果集，评分不触发外层重跑。
 
 ### 7.7 复算六题结果与验收
 
@@ -350,10 +350,10 @@ PY
 | finance.capex_approval | 0.75 | 否 |
 | hr.salary_band_audit | 1.0 | 是 |
 
-原记录为6题正常结束、严格5/6=83.33%、部分均值5.75/6=95.83%、无基础设施错误。真实模型具有非确定性，新的分数应如实记录，不用断言强制等于旧分数；若别名或响应参数有变化，应记录差异。没有完整推理token计数时不推算费用，本报告不使用不一致的token统计作计费证明。
+实测结果为6题正常结束、严格成功率5/6=83.33%、部分得分均值5.75/6=95.83%，无基础设施错误。真实模型具有非确定性，复现结果的可比性取决于模型别名、服务版本及请求参数的一致性；得分与报告数值完全相同不作为执行成功的必要条件。推理token计数不完整且token统计存在不一致，费用统计无有效结论。
 
-### 7.8 B030结果归档与历史全量边界
+### 7.8 证据要求与结论适用范围
 
-保存B030正式tag/commit、Harbor与官方源码commit和dirty状态、实际安装清单、锁文件SHA256、Docker构建日志与镜像ID、执行脚本、退出码、JUnit及pytest临时目录内的冻结产物。真实冒烟保存全部六题原始JSON、日志与复算文件，不能只留下5个严格成功任务。发布证据前检查无密钥、鉴权头或敏感环境转储；保留原始记录，另外生成文件SHA256清单和压缩包。
+证据集包括B030正式tag/commit、Harbor与官方源码commit和dirty状态、安装清单、锁文件SHA256、Docker构建日志、镜像ID、执行脚本、退出码、JUnit及冻结产物。真实API冒烟证据包括全部六题原始JSON、日志及复算文件，覆盖严格成功与部分得分任务。归档制品包含原始记录、文件SHA256清单及压缩包，不含密钥、鉴权头或敏感环境转储。
 
-归档时按测试类别合并，不增加时间线，不累计重叠批次。B030新结果与本报告历史证据分开标识。第5节三次600题结果仅作历史记录，本流程不会重跑；历史重试原件缺失、逐尝试留存限制和整仓CI限制继续披露。六题官方直接冒烟不能替代600题同条件基线，也不能写成B030上新执行了Harbor真实API全量或完成精度对齐。
+证据按测试类别归档，重叠批次不累计计数，不同版本的结果独立标识。三次600题测试结果的适用范围受原始重试记录缺失、逐次尝试留存不完整及整仓CI验证不完整限制。六题官方直接API冒烟结论适用于所选任务及执行链路，不构成600题同条件基线、B030版本实测、Harbor真实API全量验证或精度对齐结论。
