@@ -235,18 +235,18 @@ cp "$AB_DATA/manifest.json" "$AB_EVIDENCE/manifest.json"
 
 生成600题任务只准备本地数据，不调用真实模型，也不等于发起600题测试。执行前应核验manifest含600个唯一正式任务、六领域各100题。不得把 `_runtime` 当任务。受限网络可在同架构联网主机构建并通过 `docker save/load` 转移，另记镜像ID；这不等于验证离线构建。pytest临时目录须独立；调度端在容器里挂宿主机Docker socket时，证据目录在宿主机与容器中须保持相同绝对路径。
 
-### 7.5 发起无需真实API的功能复验
+### 7.5 直接执行仓库UT脚本
 
+使用 AISBench/benchmark 已有脚本 [`tests/run_tests.py`](https://github.com/llauren48/benchmark/blob/849afb6/tests/run_tests.py)，无需复制或新建启动脚本。参数说明见 [`tests/HARBOR_UT.md`](https://github.com/llauren48/benchmark/blob/849afb6/tests/HARBOR_UT.md)。PR #639 已修正 `--specific-tests` 连带收集整个目录的问题；B030发版后须确认包含此修正和对应回归测试，现有开发候选结果不等于B030实测。
 
-AISBench/benchmark 已有通用 UT 入口 `tests/run_tests.py`，优先直接使用。PR #639 修正了 `--specific-tests` 仍连带收集整个目录的问题，并补充选择行为回归测试和 `tests/HARBOR_UT.md`。无需另加 `harbor_ut.sh`。B030发版后需确认包含该修正；尚未发布的B030不能视为已实测。
-
-在B030仓库根目录、依赖完整的调度环境运行：
+完成7.2—7.4节部署后，在B030仓库根目录执行：
 
 ```bash
 cd "$BENCH_ROOT"
-# 若调度环境尚未安装覆盖率依赖，先安装pytest和pytest-cov。
 uv pip install --python "$SCHED_PY" pytest pytest-cov
 mkdir -p "$AB_EVIDENCE/aisbench-ut"
+# 定向用例保留覆盖率报告，不应用全仓80%的覆盖率门槛。
+set +e
 PYTEST_ADDOPTS="--cov-fail-under=0 --junitxml=$AB_EVIDENCE/aisbench-ut/junit.xml" \
 "$SCHED_PY" tests/run_tests.py tests/UT \
   --specific-tests \
@@ -258,53 +258,15 @@ PYTEST_ADDOPTS="--cov-fail-under=0 --junitxml=$AB_EVIDENCE/aisbench-ut/junit.xml
   tests/UT/test_run_tests.py \
   --output "$AB_EVIDENCE/aisbench-ut/reports" -v \
   > "$AB_EVIDENCE/aisbench-ut/runner.log" 2>&1
+ut_rc=$?
+set -e
+printf '%s\n' "$ut_rc" > "$AB_EVIDENCE/aisbench-ut/exit-code.txt"
+test "$ut_rc" -eq 0
 ```
 
-定向测试显式使用 `--cov-fail-under=0`，仅关闭该次局部执行的覆盖率门槛；仓库默认80%门槛保持不变，不声明整仓覆盖率通过。保存真实退出码与JUnit。开发候选五个Harbor UT文件实测142项通过；启动器选择行为另有2项回归测试。完整部署、Docker差分与端到端复验继续使用下面Harbor侧流程，它们不属于这142项UT。
+核验 `exit-code.txt` 为0，`junit.xml` 为0失败、0错误且无意外跳过。保存 `runner.log` 和 `reports/` 下的测试汇总、HTML／XML／JSON覆盖率报告。开发候选五个Harbor相关UT文件已通过142项；启动器选择行为另有2项回归测试通过。两批结果分别记录，不声明已在B030上合并执行过144项。
 
-
-将以下内容保存为 `$AB_ROOT/run-functional.sh`，然后执行 `bash "$AB_ROOT/run-functional.sh"`。需沿用前述已导出的环境变量；新终端先重新设置这些路径。
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-cd "${HARBOR_ROOT:?}"
-: "${AB_PY:?}" "${AB_EVIDENCE:?}" "${AUTOMATIONBENCH_SOURCE:?}" "${AUTOMATIONBENCH_TEST_IMAGE:?}"
-export PYTHONPATH="$HARBOR_ROOT${PYTHONPATH:+:$PYTHONPATH}"
-run_case() {
-  local name="$1"; shift
-  mkdir -p "$AB_EVIDENCE/$name"
-  set +e
-  "$AB_PY" -m pytest "$@" -v --tb=short \
-    --basetemp="$AB_EVIDENCE/$name/tmp" \
-    --junitxml="$AB_EVIDENCE/$name/junit.xml" \
-    > "$AB_EVIDENCE/$name/pytest.log" 2>&1
-  local rc=$?
-  set -e
-  printf '%s\n' "$rc" > "$AB_EVIDENCE/$name/exit-code.txt"
-  test "$rc" -eq 0
-}
-run_case unit \
-  tests/unit/test_automationbench_adapter.py \
-  tests/unit/test_automationbench_source.py \
-  tests/unit/test_automationbench_official.py \
-  tests/unit/test_automationbench_acceptance.py \
-  tests/unit/test_automationbench_acceptance_official.py \
-  tests/unit/test_automationbench_http_recovery.py \
-  tests/unit/test_automationbench_official_cli.py \
-  tests/unit/test_automationbench_retry_policy.py
-run_case docker tests/integration/test_automationbench_docker.py \
-  tests/integration/test_automationbench_faults.py
-run_case differential tests/integration/test_automationbench_differential.py
-run_case call-phases tests/integration/test_automationbench_call_phases.py
-# B030真实调度与通用结果消费：使用独立、依赖完整的调度解释器。
-export TC013_SCHEDULER_PYTHON="${SCHED_PY:?}"
-export TC013_WORK_ROOT="$AB_EVIDENCE/tc013-work"
-export PYTHONPATH="$HARBOR_ROOT:$BENCH_ROOT${PYTHONPATH:+:$PYTHONPATH}"
-run_case tc013 tests/integration/test_aisbench_result_contract.py
-```
-
-上述固定响应或本地HTTP fixture测试不使用真实API密钥。Docker故障测试会在专用容器内制造OOM、断网、进程终止、缺失依赖；使用隔离测试主机。JUnit必须为0失败、0错误；缺少前置条件导致skip不能记为通过。当前源码按模块合并运行的数量可能不同于原15份历史JUnit，不把重叠批次相加，也不硬凑历史用例数。TC-013应保留B030调度日志、完成标记、结果哈希、恢复结果及表格／CSV。
+`--cov-fail-under=0` 只用于本次定向复验，仓库默认80%门槛不变，不据此声明整仓覆盖率通过。该UT脚本不调用真实模型，不执行Docker集成场景。第3节所列Harbor官方运行时、Docker差分、故障、读写阶段矩阵和TC-013历史专项的独立复验方法统一引用 [`adapters/automationbench/TESTING.md`](https://github.com/llauren48/harbor/blob/239cd70e/adapters/automationbench/TESTING.md)，不再在本报告复制维护第二套 `run-functional.sh`。第7.6节保留单独发起六题真实API冒烟的流程。
 
 ### 7.6 发起与本轮一致的六题真实API冒烟
 
