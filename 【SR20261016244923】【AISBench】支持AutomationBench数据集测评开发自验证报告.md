@@ -163,7 +163,7 @@ docker compose version > "$AB_EVIDENCE/compose-version.txt"
 
 git clone https://github.com/AISBench/benchmark.git "$BENCH_ROOT"
 git -C "$BENCH_ROOT" checkout --detach "$B030_REF"
-git clone https://github.com/llauren48/harbor.git "$HARBOR_ROOT"
+git clone https://github.com/AISBench/harbor.git "$HARBOR_ROOT"
 git -C "$HARBOR_ROOT" checkout --detach 239cd70e5b0da589d9c9fd86b047a6a93e63fd3d
 git clone https://github.com/zapier/AutomationBench.git "$AUTOMATIONBENCH_SOURCE"
 git -C "$AUTOMATIONBENCH_SOURCE" checkout --detach 4a8e1061254004d9dac807054eed33fad7d1ff14
