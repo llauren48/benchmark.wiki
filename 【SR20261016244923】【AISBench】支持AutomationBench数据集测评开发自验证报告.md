@@ -237,6 +237,32 @@ cp "$AB_DATA/manifest.json" "$AB_EVIDENCE/manifest.json"
 
 ### 7.5 发起无需真实API的功能复验
 
+
+AISBench/benchmark 已有通用 UT 入口 `tests/run_tests.py`，优先直接使用。PR #639 修正了 `--specific-tests` 仍连带收集整个目录的问题，并补充选择行为回归测试和 `tests/HARBOR_UT.md`。无需另加 `harbor_ut.sh`。B030发版后需确认包含该修正；尚未发布的B030不能视为已实测。
+
+在B030仓库根目录、依赖完整的调度环境运行：
+
+```bash
+cd "$BENCH_ROOT"
+# 若调度环境尚未安装覆盖率依赖，先安装pytest和pytest-cov。
+uv pip install --python "$SCHED_PY" pytest pytest-cov
+mkdir -p "$AB_EVIDENCE/aisbench-ut"
+PYTEST_ADDOPTS="--cov-fail-under=0 --junitxml=$AB_EVIDENCE/aisbench-ut/junit.xml" \
+"$SCHED_PY" tests/run_tests.py tests/UT \
+  --specific-tests \
+  tests/UT/tasks/custom_tasks/test_harbor_agent_task.py \
+  tests/UT/tasks/custom_tasks/test_harbor_task.py \
+  tests/UT/summarizers/test_harbor.py \
+  tests/UT/runners/test_harbor_runner.py \
+  tests/UT/runners/test_harbor_monitor.py \
+  tests/UT/test_run_tests.py \
+  --output "$AB_EVIDENCE/aisbench-ut/reports" -v \
+  > "$AB_EVIDENCE/aisbench-ut/runner.log" 2>&1
+```
+
+定向测试显式使用 `--cov-fail-under=0`，仅关闭该次局部执行的覆盖率门槛；仓库默认80%门槛保持不变，不声明整仓覆盖率通过。保存真实退出码与JUnit。开发候选五个Harbor UT文件实测142项通过；启动器选择行为另有2项回归测试。完整部署、Docker差分与端到端复验继续使用下面Harbor侧流程，它们不属于这142项UT。
+
+
 将以下内容保存为 `$AB_ROOT/run-functional.sh`，然后执行 `bash "$AB_ROOT/run-functional.sh"`。需沿用前述已导出的环境变量；新终端先重新设置这些路径。
 
 ```bash
