@@ -237,7 +237,7 @@ cp "$AB_DATA/manifest.json" "$AB_EVIDENCE/manifest.json"
 
 ### 7.5 直接执行仓库UT脚本
 
-UT入口为 AISBench/benchmark 仓库脚本 [`tests/run_tests.py`](https://github.com/llauren48/benchmark/blob/849afb6/tests/run_tests.py)。参数说明见 [`tests/HARBOR_UT.md`](https://github.com/llauren48/benchmark/blob/849afb6/tests/HARBOR_UT.md)。脚本版本依据为PR #639提交849afb6，`--specific-tests`仅选择指定文件。复现环境须包含该行为及对应回归测试，结果适用范围以实际commit为准。
+UT入口为 AISBench/benchmark 仓库脚本 [`tests/run_tests.py`](https://github.com/llauren48/benchmark/blob/849afb6/tests/run_tests.py)。参数说明见 [`tests/HARBOR_UT.md`](https://github.com/llauren48/benchmark/blob/df082fa/tests/HARBOR_UT.md)。脚本版本依据为PR #639提交849afb6，`--specific-tests`仅选择指定文件。复现环境须包含该行为及对应回归测试，结果适用范围以实际commit为准。
 
 完成7.2—7.4节部署后，在目标版本仓库根目录执行：
 
