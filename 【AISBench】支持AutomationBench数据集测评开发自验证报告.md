@@ -1,6 +1,6 @@
 ## 1. 验证概述
 
-需求SR20261016244923：AISBench通过Harbor支持AutomationBench v1.0.6。验证范围包括功能测试及官方deepseek-flash六领域各1题真实API冒烟。模型版本映射为V4.1-1017，映射依据为需求方确认，非服务端快照证明。测试结果按类别汇总，重叠用例不累计计数。
+AISBench通过Harbor支持AutomationBench v1.0.6。验证范围包括功能测试及官方deepseek-flash六领域各1题真实API冒烟。模型版本映射为V4.1-1017，映射依据为需求方确认，非服务端快照证明。测试结果按类别汇总，重叠用例不累计计数。
 
 关联材料：[FR #627](https://github.com/AISBench/benchmark/issues/627)；[Harbor PR #3](https://github.com/AISBench/harbor/pull/3)；[AISBench PR #639](https://github.com/AISBench/benchmark/pull/639)。
 
@@ -16,7 +16,7 @@
 | 功能验证Harbor运行代码 | 9ff8d202e81c537f0fbd3b8322977f90f6cf496f（生产运行代码）；测试与文档来源分别列示 |
 | Harbor测试来源 | 132项单元：af439b6c；114组Docker差分：2a55cebd；BaseAgent透传及相关fixture回归：82771622；读写阶段矩阵及fixture回归：ad03dd91；真实缺失依赖故障：8b157a04；官方CLI参数预检查：7f521172；重跑策略与留存验证：ee6acd93；源码哈希见证据包 |
 | AISBench执行候选 | b778d49eaa3f9c8d0d5dfedce4818f30460667df |
-| 服务器与容器 | 179.166.1.2；Linux ARM64；Docker 29.9.0、Compose 5.6.0；任务使用DockerEnvironment |
+| 服务器与容器 | Linux ARM64；Docker 29.9.0、Compose 5.6.0；任务使用DockerEnvironment |
 | 直接路径／worker | Python分别为3.13.18／3.13.13，均为aarch64；OpenAI 2.53.0、verifiers 0.2.1、automation-bench 1.0.6、适配包0.1.0 |
 | 调度客户端 | 独立完整环境，OpenAI 2.24.0；默认适配包不要求automationbench或verifiers |
 | 测试时钟 | time-machine 3.6.0单独注入测试容器，worker的模型与业务运行依赖保持原镜像配置 |
@@ -124,18 +124,18 @@
 
 TC-013 服务器执行证据
 
-## 7. 测试复现方法（适用于B030发版后）
+## 7. 测试复现方法
 
 ### 7.1 适用版本、范围与结果口径
 
-适用产品版本为 **AISBench/benchmark B030**。截至报告编制日期，B030尚未发布；报告实测版本为第2节所列提交，B030验证状态为未执行。复现时，`B030_REF`取正式发布tag，版本标识、commit、安装清单、镜像ID与测试结果构成独立证据集。
+适用版本以AISBench/benchmark公开发布tag或固定commit为准。报告实测版本为第2节所列提交；其他版本的验证结果独立记录。复现时，`BENCHMARK_REF`取目标公开tag或commit，版本标识、安装清单、镜像ID与测试结果构成独立证据集。
 
 复现范围为功能测试和六领域各一题真实API冒烟，不包含600题官方基线及三次Harbor全量。固定响应测试覆盖适配与调度，六题真实API冒烟覆盖官方API、工具执行及评分链路。模型为官方 `deepseek-flash`，V4.1-1017版本映射依据为需求方确认；服务端别名变化会影响结果可比性。
 
-| 组件 | 本报告已有结果的版本依据 | B030后复验要求 |
+| 组件 | 本报告已有结果的版本依据 | 目标版本复验要求 |
 | --- | --- | --- |
-| AISBench | b778d49eaa3f9c8d0d5dfedce4818f30460667df | 正式B030 tag及对应commit；实测候选版本独立标识 |
-| Harbor及适配测试源码 | 239cd70e5b0da589d9c9fd86b047a6a93e63fd3d；生产代码依据见第2节 | 以下固定提交用于复验本报告，若改用B030指定Harbor提交，须记录并重新检查接口 |
+| AISBench | b778d49eaa3f9c8d0d5dfedce4818f30460667df | 公开发布tag及对应commit；实测候选版本独立标识 |
+| Harbor及适配测试源码 | 239cd70e5b0da589d9c9fd86b047a6a93e63fd3d；生产代码依据见第2节 | 以下固定提交用于复验本报告，若改用目标版本指定Harbor提交，须记录并重新检查接口 |
 | 官方AutomationBench | 1.0.6，4a8e1061254004d9dac807054eed33fad7d1ff14 | 保持干净、固定提交，不修改官方任务或rubric |
 | Python／系统 | 原直接路径3.13.18、worker 3.13.13；Linux ARM64 | Python3.13、Linux、可用Docker daemon；记录实际补丁版本与架构 |
 | 模型运行栈 | 独立adapter uv.lock；OpenAI2.53.0、verifiers0.2.1 | 使用锁文件，不把调度端与官方运行栈装进同一个环境 |
@@ -147,13 +147,13 @@ TC-013 服务器执行证据
 ```bash
 set -euo pipefail
 umask 077
-export AB_ROOT="$HOME/automationbench-b030"
+export AB_ROOT="$HOME/automationbench-validation"
 export HARBOR_ROOT="$AB_ROOT/harbor"
 export BENCH_ROOT="$AB_ROOT/benchmark"
 export AUTOMATIONBENCH_SOURCE="$AB_ROOT/AutomationBench"
 export AB_EVIDENCE="$AB_ROOT/evidence-$(date -u +%Y%m%dT%H%M%SZ)"
-# 发版后填写正式tag；不要把“B030”当成已经存在的Git tag。
-export B030_REF='替换为正式B030发布tag'
+# 指定目标公开发布tag或固定commit。
+export BENCHMARK_REF='替换为目标公开tag或commit'
 mkdir -p "$AB_EVIDENCE"
 git --version
 uv --version
@@ -162,7 +162,7 @@ docker info > "$AB_EVIDENCE/docker-info.txt"
 docker compose version > "$AB_EVIDENCE/compose-version.txt"
 
 git clone https://github.com/AISBench/benchmark.git "$BENCH_ROOT"
-git -C "$BENCH_ROOT" checkout --detach "$B030_REF"
+git -C "$BENCH_ROOT" checkout --detach "$BENCHMARK_REF"
 git clone https://github.com/AISBench/harbor.git "$HARBOR_ROOT"
 git -C "$HARBOR_ROOT" checkout --detach 239cd70e5b0da589d9c9fd86b047a6a93e63fd3d
 git clone https://github.com/zapier/AutomationBench.git "$AUTOMATIONBENCH_SOURCE"
@@ -176,9 +176,9 @@ uname -a > "$AB_EVIDENCE/host.txt"
 uv --version > "$AB_EVIDENCE/uv-version.txt"
 ```
 
-部署前置条件：源码版本与本地修改状态可追溯，任务与证据目录独立，官方源码无本地修改。B030功能依赖包括 `HarborRunner`、`HarborAgentTask`、归一化publisher接入及 `--mode agent`；任一依赖缺失时，该路径的部署验收结果为不通过。
+部署前置条件：源码版本与本地修改状态可追溯，任务与证据目录独立，官方源码无本地修改。目标版本功能依赖包括 `HarborRunner`、`HarborAgentTask`、归一化publisher接入及 `--mode agent`；任一依赖缺失时，该路径的部署验收结果为不通过。
 
-### 7.3 建立独立运行时与B030调度环境
+### 7.3 建立独立运行时与目标版本调度环境
 
 ```bash
 cd "$HARBOR_ROOT"
@@ -192,11 +192,11 @@ uv pip freeze --python "$AB_PY" > "$AB_EVIDENCE/runtime-packages.txt"
 "$AB_PY" -c 'import sys,openai,verifiers,automationbench; print(sys.version); print(openai.__version__); print(automationbench.__file__)' \
   > "$AB_EVIDENCE/runtime-identity.txt"
 
-# 调度端按B030正式安装说明安装其本体及agent依赖，使用独立虚拟环境。
+# 调度端按目标版本正式安装说明安装其本体及agent依赖，使用独立虚拟环境。
 uv venv --python 3.13 "$AB_ROOT/scheduler-venv"
 export SCHED_PY="$AB_ROOT/scheduler-venv/bin/python"
 uv pip install --python "$SCHED_PY" -e "$BENCH_ROOT"
-# 以B030实际发布的requirements/agent.txt为准；保留安装日志。
+# 以目标版本实际发布的requirements/agent.txt为准；保留安装日志。
 uv pip install --python "$SCHED_PY" -r "$BENCH_ROOT/requirements/agent.txt"
 # 固定本报告Harbor适配源码，避免agent依赖中浮动main改变复验身份。
 uv pip install --python "$SCHED_PY" -e "$HARBOR_ROOT"
@@ -207,7 +207,7 @@ uv pip freeze --python "$SCHED_PY" > "$AB_EVIDENCE/scheduler-packages.txt"
   > "$AB_EVIDENCE/scheduler-import.txt"
 ```
 
-B030依赖以正式发布说明为准，依赖差异须有记录。经 `mmengine.device` 导入torch的环境需具备平台兼容的正式CPU wheel及来源记录。部署通过条件为真实依赖安装完成且检查通过，mock导入、缺包或锁定版本不兼容均不满足该条件。安装日志属于部署证据。
+目标版本依赖以正式发布说明为准，依赖差异须有记录。经 `mmengine.device` 导入torch的环境需具备平台兼容的正式CPU wheel及来源记录。部署通过条件为真实依赖安装完成且检查通过，mock导入、缺包或锁定版本不兼容均不满足该条件。安装日志属于部署证据。
 
 ### 7.4 生成数据和构建Docker镜像
 
@@ -237,9 +237,9 @@ cp "$AB_DATA/manifest.json" "$AB_EVIDENCE/manifest.json"
 
 ### 7.5 直接执行仓库UT脚本
 
-UT入口为 AISBench/benchmark 仓库脚本 [`tests/run_tests.py`](https://github.com/llauren48/benchmark/blob/849afb6/tests/run_tests.py)。参数说明见 [`tests/HARBOR_UT.md`](https://github.com/llauren48/benchmark/blob/849afb6/tests/HARBOR_UT.md)。脚本版本依据为PR #639提交849afb6，`--specific-tests`仅选择指定文件。B030复现环境须包含该行为及对应回归测试；B030实测状态为未执行。
+UT入口为 AISBench/benchmark 仓库脚本 [`tests/run_tests.py`](https://github.com/llauren48/benchmark/blob/849afb6/tests/run_tests.py)。参数说明见 [`tests/HARBOR_UT.md`](https://github.com/llauren48/benchmark/blob/849afb6/tests/HARBOR_UT.md)。脚本版本依据为PR #639提交849afb6，`--specific-tests`仅选择指定文件。复现环境须包含该行为及对应回归测试，结果适用范围以实际commit为准。
 
-完成7.2—7.4节部署后，在B030仓库根目录执行：
+完成7.2—7.4节部署后，在目标版本仓库根目录执行：
 
 ```bash
 cd "$BENCH_ROOT"
@@ -354,6 +354,6 @@ PY
 
 ### 7.8 证据要求与结论适用范围
 
-证据集包括B030正式tag/commit、Harbor与官方源码commit和dirty状态、安装清单、锁文件SHA256、Docker构建日志、镜像ID、执行脚本、退出码、JUnit及冻结产物。真实API冒烟证据包括全部六题原始JSON、日志及复算文件，覆盖严格成功与部分得分任务。归档制品包含原始记录、文件SHA256清单及压缩包，不含密钥、鉴权头或敏感环境转储。
+证据集包括目标版本正式tag/commit、Harbor与官方源码commit和dirty状态、安装清单、锁文件SHA256、Docker构建日志、镜像ID、执行脚本、退出码、JUnit及冻结产物。真实API冒烟证据包括全部六题原始JSON、日志及复算文件，覆盖严格成功与部分得分任务。归档制品包含原始记录、文件SHA256清单及压缩包，不含密钥、鉴权头或敏感环境转储。
 
-证据按测试类别归档，重叠批次不累计计数，不同版本的结果独立标识。三次600题测试结果的适用范围受原始重试记录缺失、逐次尝试留存不完整及整仓CI验证不完整限制。六题官方直接API冒烟结论适用于所选任务及执行链路，不构成600题同条件基线、B030版本实测、Harbor真实API全量验证或精度对齐结论。
+证据按测试类别归档，重叠批次不累计计数，不同版本的结果独立标识。三次600题测试结果的适用范围受原始重试记录缺失、逐次尝试留存不完整及整仓CI验证不完整限制。六题官方直接API冒烟结论适用于所选任务及执行链路，不构成600题同条件基线、其他发布版本实测、Harbor真实API全量验证或精度对齐结论。
